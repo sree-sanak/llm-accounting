@@ -1,0 +1,71 @@
+{
+  "customers": [
+    {
+      "customer_id": "cust_alpha",
+      "name": "Customer Alpha",
+      "plan": "pro",
+      "target_margin": 0.30
+    },
+    {
+      "customer_id": "cust_beta",
+      "name": "Customer Beta",
+      "plan": "enterprise",
+      "target_margin": 0.20
+    }
+  ],
+  "workflows": {
+    "support_ticket_autopilot": {
+      "name": "support_ticket_autopilot",
+      "description": "Multi-step customer support automation",
+      "tasks": [
+        {
+          "task_name": "classify_intent",
+          "provider": "openai",
+          "model": "gpt-4-turbo-mini",
+          "prompt_template": "Classify the intent of this support ticket:\n\n{ticket_text}\n\nRespond with just the intent category."
+        },
+        {
+          "task_name": "retrieve_policy",
+          "provider": "mock",
+          "model": "tool-call",
+          "prompt_template": "Mock tool call to retrieve policy for intent: {intent}"
+        },
+        {
+          "task_name": "draft_reply",
+          "provider": "anthropic",
+          "model": "claude-3-opus-20240229",
+          "prompt_template": "Based on this customer support ticket and our policy, draft a professional reply:\n\nIntent: {intent}\nPolicy: {policy}\nOriginal ticket: {ticket_text}\n\nDraft a helpful, professional response."
+        },
+        {
+          "task_name": "safety_check",
+          "provider": "google",
+          "model": "gemini-pro",
+          "prompt_template": "Check if this reply is safe and appropriate:\n\n{reply}\n\nRespond with SAFE or UNSAFE."
+        }
+      ]
+    },
+    "invoice_extraction": {
+      "name": "invoice_extraction",
+      "description": "Extract structured data from invoices with fallback",
+      "tasks": [
+        {
+          "task_name": "extract_fields",
+          "provider": "openai",
+          "model": "gpt-4-turbo",
+          "prompt_template": "Extract the following fields from this invoice:\n\n{invoice_text}\n\nExtract: invoice_number, amount, due_date, vendor_name",
+          "simulate_failure": true,
+          "fallback": {
+            "task_name": "extract_fields_retry",
+            "provider": "anthropic",
+            "model": "claude-3-opus-20240229",
+            "prompt_template": "Extract the following fields from this invoice:\n\n{invoice_text}\n\nExtract: invoice_number, amount, due_date, vendor_name"
+          }
+        }
+      ]
+    }
+  },
+  "sample_inputs": {
+    "support_ticket": "I was charged twice on my last invoice. My account number is 12345. Can you please help me get a refund for the duplicate charge?",
+    "invoice": "INVOICE\n\nInvoice #: INV-2024-001\nDate: 2024-01-15\nDue Date: 2024-02-15\n\nFrom:\nAcme Corp\n123 Business St\n\nTo:\nCustomer Inc\n456 Client Ave\n\nAmount Due: $1,234.56"
+  }
+}
